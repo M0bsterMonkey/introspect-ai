@@ -67,17 +67,18 @@ document.querySelectorAll('#freq button').forEach((b) => b.addEventListener('cli
   $('#checkin-day').disabled = state.freq === 'daily';
 }));
 
-$('#hero-demo').addEventListener('click', () => {
+$('#hero-demo').addEventListener('click', startDemo);
+function startDemo() {
   for (const k of Object.keys(SAMPLES)) state.inputs[k] = SAMPLES[k]();
   $('#input').value = state.inputs[state.tab];
   refreshFilled();
   $('#workspace').scrollIntoView({ behavior: 'smooth' });
   setTimeout(run, 650);
-});
+}
 
 // ---------------- engine availability ----------------
 fetch('/api/agent').then((r) => r.ok ? r.json() : null).then((j) => {
-  $('#engine-note').textContent = j?.ai ? 'Claude is on call, with a rule engine as backup' : 'running on the built-in rule engine';
+  $('#engine-note').textContent = j?.ai ? 'uses Claude when available · rule engine as backup' : 'running on the built-in rule engine';
 }).catch(() => { $('#engine-note').textContent = 'offline: running on your device'; });
 
 // ---------------- run ----------------
@@ -294,4 +295,5 @@ $('#plan-notify').addEventListener('click', async () => {
 // ---------------- boot ----------------
 setTab('journal');
 renderPlan();
+if (location.hash === '#demo') startDemo(); // shareable link for presentations
 scheduleNudges();
