@@ -1,0 +1,17 @@
+{
+  "name": "introspect-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An agent that reads your journal, calendar or messages, spots a recurring pattern, and takes action.",
+  "scripts": {
+    "test": "node scripts/test.mjs",
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "ai": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

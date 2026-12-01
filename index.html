@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>introspect.ai: notice what you keep doing</title>
+  <meta name="description" content="An agent that reads your journal, calendar or messages, spots the pattern you keep repeating, and does something about it." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+  </svg>
+
+  <header class="top">
+    <a class="logo" href="#"><span class="logo-i">i</span>ntrospect<span class="logo-dot">.ai</span></a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#workspace">Open journal</a>
+      <a href="#science">The science</a>
+    </nav>
+  </header>
+
+  <!-- Welcome-back plan (filled from localStorage) -->
+  <section id="plan-banner" class="plan-banner" hidden>
+    <div class="plan-inner">
+      <p class="hand plan-hello">Welcome back. Here's what you planned:</p>
+      <ul id="plan-list"></ul>
+      <div class="plan-actions">
+        <button class="btn ghost small" id="plan-notify">🔔 Nudge me while this tab is open</button>
+        <button class="btn ghost small" id="plan-clear">Clear finished</button>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">a quietly observant agent</p>
+        <h1>Notice what you <em>keep</em> <span class="scribble">doing.</span></h1>
+        <p class="lede">Paste your journal, drop in your calendar, or share a chat log. introspect.ai spots the pattern you haven't, then does something about it: drafts the apology, finds a new time, or sets a check-in on your phone.</p>
+        <div class="hero-cta">
+          <a href="#workspace" class="btn primary">Open your journal ↓</a>
+          <button class="btn ghost" id="hero-demo">Try it with sample data</button>
+        </div>
+        <p class="hand note">no sign-up · nothing saved on our servers · works on your phone</p>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="page page-back"></div>
+        <div class="page page-front">
+          <div class="tape"></div>
+          <p class="pg-date">Sat. Nov 22</p>
+          <p class="pg-line">Bailed on Maya for coffee. Said I was sick but honestly…</p>
+          <p class="pg-date">Sat. Nov 29</p>
+          <p class="pg-line"><span class="circled">Cancelled</span> on Maya again, study session this time.</p>
+          <p class="pg-date">Fri. Dec 5</p>
+          <p class="pg-line">Texted her I <span class="circled">can't make it</span>. She just said "ok."</p>
+          <svg class="arrow" viewBox="0 0 120 80"><path d="M5 70 C 40 70, 70 50, 105 12" /><path d="M92 10 L106 11 L102 25" /></svg>
+        </div>
+        <div class="sticky">
+          <p>3rd time this month.</p>
+          <p class="sticky-sub">drafted an apology + found you a free Saturday ✓</p>
+        </div>
+        <div class="stamp">REVIEWED</div>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section id="how" class="how">
+      <h2 class="section-title">One agent, <em>six</em> helpers</h2>
+      <p class="section-sub">Each job has its own helper. Nothing is marked done until the <strong>Reviewer</strong> checks it, and if a check fails, the helper fixes its work and tries again.</p>
+      <ol class="helpers">
+        <li><span class="h-ico">📥</span><b>Ingestor</b><span>reads journals, .ics calendars &amp; chat logs</span></li>
+        <li><span class="h-ico">🔍</span><b>Pattern Spotter</b><span>finds what keeps repeating, unprompted</span></li>
+        <li><span class="h-ico">🗓️</span><b>Scheduler</b><span>finds a genuinely free new time</span></li>
+        <li><span class="h-ico">✉️</span><b>Apology Drafter</b><span>writes the text you've been avoiding</span></li>
+        <li><span class="h-ico">⏰</span><b>Reminder Setter</b><span>if-then check-ins on your phone</span></li>
+        <li class="rev"><span class="h-ico">🧐</span><b>Reviewer</b><span>checks every output before it's “done”</span></li>
+      </ol>
+    </section>
+
+    <!-- WORKSPACE -->
+    <section id="workspace" class="workspace">
+      <div class="notebook">
+        <div class="nb-page nb-left">
+          <div class="tabs" role="tablist">
+            <button role="tab" class="tab active" data-kind="journal">Journal</button>
+            <button role="tab" class="tab" data-kind="calendar">Calendar</button>
+            <button role="tab" class="tab" data-kind="messages">Messages</button>
+          </div>
+          <div class="tab-hint" id="tab-hint"></div>
+          <textarea id="input" class="ruled" spellcheck="false" placeholder="## 2026-11-23 (Sun)&#10;Can't sleep, dreading Monday…&#10;&#10;## 2026-11-29 (Sat)&#10;Cancelled on Maya again…"></textarea>
+          <div class="input-row">
+            <label class="btn ghost small file-btn">⤒ Upload file<input type="file" id="file" accept=".txt,.md,.ics,.csv,.json,text/*" hidden /></label>
+            <button class="btn ghost small" id="sample-one">Use sample</button>
+            <button class="btn ghost small" id="clear-one">Clear</button>
+            <span class="filled" id="filled"></span>
+          </div>
+          <label class="self-name" id="self-name-wrap" hidden>Your name in the chat <input id="self-name" placeholder="Me" /></label>
+        </div>
+
+        <div class="nb-page nb-right">
+          <h3 class="hand big">Before you run it…</h3>
+          <div class="field">
+            <span class="field-label">Bring me back to check in</span>
+            <div class="seg" id="freq">
+              <button data-v="daily">Daily</button>
+              <button data-v="weekly" class="on">Weekly</button>
+              <button data-v="biweekly">Every 2 wks</button>
+            </div>
+            <div class="when">
+              <select id="checkin-day" aria-label="Check-in day">
+                <option value="0">Sundays</option><option value="1">Mondays</option><option value="2">Tuesdays</option><option value="3">Wednesdays</option><option value="4">Thursdays</option><option value="5">Fridays</option><option value="6">Saturdays</option>
+              </select>
+              <span>at</span>
+              <input type="time" id="checkin-time" value="19:00" aria-label="Check-in time" />
+            </div>
+            <p class="field-help">This becomes a repeating event on your own calendar, so your phone reminds you even when this site is closed.</p>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="private" />
+            <span class="track"><span class="thumb"></span></span>
+            <span><b>Private mode</b>: everything runs on your device (rule engine, no AI, nothing leaves your browser).</span>
+          </label>
+          <button class="btn primary run" id="run"><span>Run introspection</span></button>
+          <p class="hand tiny" id="engine-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="results" class="results" hidden>
+      <div id="safety" class="safety" hidden>
+        <b>Hey, some of what you wrote sounds really heavy.</b> You don't have to sort it out alone. In the US you can call or text <a href="tel:988">988</a> (Suicide &amp; Crisis Lifeline), any time. Outside the US: <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>.
+      </div>
+      <div class="results-grid">
+        <div class="log-col">
+          <h2 class="section-title small">The agent at work</h2>
+          <p class="mode-chip" id="mode-chip"></p>
+          <ol class="log" id="log"></ol>
+        </div>
+        <div class="out-col">
+          <h2 class="section-title small">What it noticed</h2>
+          <div id="patterns" class="patterns"></div>
+          <h2 class="section-title small">What it did about it</h2>
+          <div id="actions" class="actions"></div>
+          <div class="bundle" id="bundle" hidden>
+            <div>
+              <h3>Don't rely on remembering.</h3>
+              <p>A website can't buzz your phone while it's closed. <b>Your calendar can.</b> Add everything in one tap: each item has an alarm, and your recurring check-in brings you back here.</p>
+            </div>
+            <div class="bundle-btns">
+              <button class="btn primary" id="dl-all">⤓ Add all to my calendar (.ics)</button>
+              <button class="btn ghost small" id="save-plan">★ Save plan to this device</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCIENCE -->
+    <section id="science" class="science">
+      <h2 class="section-title">The research behind it</h2>
+      <div class="cards">
+        <article><h4>If-then plans</h4><p>Phrasing a goal as “If it's Sunday at 7pm, then I'll…” substantially boosts follow-through (a meta-analysis of 94 studies found a medium-to-large effect, d ≈ .65).</p><cite>Gollwitzer (1999), <i>American Psychologist</i>, 54(7); Gollwitzer &amp; Sheeran (2006), <i>Adv. Exp. Soc. Psych.</i>, 38.</cite></article>
+        <article><h4>Apologies that work</h4><p>Of six apology components, <b>acknowledging responsibility</b> and <b>offering repair</b> matter most. Excuses weaken them. The Reviewer checks for exactly this.</p><cite>Lewicki, Polin &amp; Lount (2016), <i>Negotiation and Conflict Management Research</i>, 9(2).</cite></article>
+        <article><h4>Writing it out</h4><p>Short, regular writing about what's stressing you is linked to lower distress and better wellbeing, which is why check-ins ask you to write for 10 minutes.</p><cite>Pennebaker (1997), <i>Psychological Science</i>, 8(3).</cite></article>
+        <article><h4>The planning fallacy</h4><p>We reliably underestimate how long things take, which is why the same day keeps getting double-booked.</p><cite>Buehler, Griffin &amp; Ross (1994), <i>J. Personality &amp; Social Psych.</i>, 67(3).</cite></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><span class="hand">made with care</span> · introspect.ai is a reflection tool, not therapy or a diagnosis. Data is processed only for your request and never stored.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
