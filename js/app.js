@@ -124,7 +124,7 @@ async function render(res) {
   const chip = $('#mode-chip');
   chip.className = 'mode-chip' + (res.mode === 'ai' ? '' : ' rules');
   chip.textContent = { ai: '● AI mode: Claude + independent reviewer', 'ai→rules': '● AI → rule engine fallback', rules: '● Rule engine: private & offline-safe' }[res.mode];
-  $('#patterns').innerHTML = ''; $('#actions').innerHTML = ''; $('#bundle').hidden = true;
+  $('#patterns').innerHTML = ''; $('#actions').innerHTML = ''; $('#did').hidden = true;
   const log = $('#log');
   log.innerHTML = '';
   if (res.warnings.length) log.insertAdjacentHTML('beforeend', `<li class="task show"><div class="task-card" style="background:#fff4d6">⚠️ ${res.warnings.map(esc).join('<br>')}</div></li>`);
@@ -146,12 +146,12 @@ async function render(res) {
   $('#patterns').innerHTML = res.patterns.length
     ? res.patterns.map(patternHTML).join('')
     : `<div class="pattern"><div class="tape"></div><h3>Nothing's repeating (yet)</h3><p class="insight">No pattern showed up 3+ times. That's a good sign! Add a few more weeks of entries for a sharper read. Your check-in below will remind you.</p></div>`;
-  for (const a of res.actions) {
-    $('#actions').insertAdjacentHTML('beforeend', actionHTML(a));
-    await sleep(120);
-  }
+  const groups = res.patterns.map((p) => ({ p, acts: res.actions.filter((a) => a.patternId === p.id) })).filter((g) => g.acts.length);
+  $('#actions').innerHTML = groups.map(planCardHTML).join('');
+  const ret = res.actions.find((a) => a.patternId === 'return');
+  $('#return-row').innerHTML = ret ? `<span class="ev-ico">🔁</span><span><b>${esc(ret.event.title)}</b><small>${esc(fmtDateTime(toDate(ret.event.start)) + repeatText(ret.event.rrule))}</small></span>${calBtns(ret)}` : '';
+  $('#did').hidden = !res.actions.length;
   bindActions(res);
-  $('#bundle').hidden = !res.actions.length;
   savePlan(res, true);
 }
 
@@ -190,28 +190,36 @@ function repeatText(rrule) {
   return rrule.includes('INTERVAL=2') ? ` · every other ${d}` : ` · every ${d}`;
 }
 
-function actionHTML(a) {
+const calBtns = (a) => `<span class="ev-btns"><a class="icon-btn" href="${esc(gcalLink(evOf(a)))}" target="_blank" rel="noopener" title="Add to Google Calendar">G+</a><button class="icon-btn" data-ics="${esc(a.event.uid)}" title="Download .ics (Apple / Outlook)">⤓</button></span>`;
+
+const TYPE_LABEL = { cancel: 'cancellations', 'late-reply': 'slow replies', 'mood-cycle': 'mood cycle', overbook: 'double-booking' };
+const ICON = { apology: '✉️', reschedule: '🗓️', reminder: '⏰' };
+
+function evRow(a) {
   const ev = evOf(a);
-  const when = `${fmtDateTime(ev.start)}${repeatText(ev.rrule)}`;
-  const calBtns = `<a class="btn ghost small" href="${esc(gcalLink(ev))}" target="_blank" rel="noopener">+ Google Calendar</a>
-    <button class="btn ghost small" data-ics="${esc(a.event.uid)}">⤓ .ics (Apple / Outlook)</button>`;
-  if (a.type === 'apology') {
-    return `<article class="action apology"><span class="approved-tag">REVIEWED</span><span class="a-kind">✉️ draft text${a.engine === 'ai' ? ' · written by Claude' : ''}</span>
-      <h3>${esc(a.title)}</h3><p class="a-why">${esc(a.why)}</p>
-      <textarea class="letter" data-letter="${esc(a.event.uid)}">${esc(a.text)}</textarea>
-      <div class="a-when">⏰ nudge to send it: ${esc(fmtDateTime(ev.start))}</div>
-      <div class="a-btns"><button class="btn primary small" data-copy="${esc(a.event.uid)}">Copy text</button>
-      <a class="btn ghost small" href="sms:?&body=${encodeURIComponent(a.text)}">Open in Messages</a>${calBtns}</div></article>`;
+  const mins = Math.round((ev.end - ev.start) / 60000);
+  return `<li><span class="ev-ico">${ICON[a.type]}</span><span><b>${esc(ev.title)}</b><small>${esc(fmtDateTime(ev.start) + repeatText(ev.rrule))}${ev.rrule ? '' : ` · ${mins} min`}</small></span>${calBtns(a)}</li>`;
+}
+
+function planCardHTML({ p, acts }) {
+  const apology = acts.find((a) => a.type === 'apology');
+  const reminder = acts.find((a) => a.type === 'reminder');
+  let body = '';
+  if (apology) {
+    body = `<div class="bubble-wrap"><span class="bubble-to">to ${esc(apology.recipient)}${apology.engine === 'ai' ? ' · written by Claude' : ''}</span>
+      <textarea class="bubble" rows="4" data-letter="${esc(apology.event.uid)}" aria-label="Apology text (editable)">${esc(apology.text)}</textarea>
+      <div class="bubble-btns"><button class="btn primary small" data-copy="${esc(apology.event.uid)}">Copy</button><a class="btn ghost small" href="sms:?&body=${encodeURIComponent(apology.text)}">Text it</a></div></div>`;
+  } else if (reminder) {
+    body = `<p class="ifthen">“${esc(reminder.text)}”</p>`;
+  } else {
+    body = `<p class="plan-why">${esc(acts[0].why)}</p>`;
   }
-  if (a.type === 'reschedule') {
-    return `<article class="action reschedule"><span class="approved-tag">REVIEWED</span><span class="a-kind">🗓️ new time</span>
-      <h3>${esc(a.title)}</h3><p class="a-why">${esc(a.why)}</p>
-      <div class="a-when">${esc(when)} (${Math.round((ev.end - ev.start) / 60000)} min)</div>
-      <div class="a-btns">${calBtns}</div></article>`;
-  }
-  return `<article class="action reminder"><span class="approved-tag">REVIEWED</span><span class="a-kind">⏰ check-in</span>
-    <h3>${esc(a.title)}</h3><p class="ifthen">“${esc(a.text)}”</p><p class="a-why">${esc(a.why)}</p>
-    <div class="a-when">${esc(when)}</div><div class="a-btns">${calBtns}</div></article>`;
+  return `<article class="plan-card t-${esc(p.type)}">
+    <header><span class="p-type">${esc(p.subject)} · ${TYPE_LABEL[p.type] || p.type}</span><span class="approved-tag">REVIEWED</span>
+    <h3>${esc(p.title)}</h3></header>
+    ${body}
+    <ul class="ev-list">${acts.map(evRow).join('')}</ul>
+  </article>`;
 }
 
 function download(name, text) {
@@ -291,6 +299,22 @@ $('#plan-notify').addEventListener('click', async () => {
   if (p === 'granted') { scheduleNudges(); toast('Nudges on while this tab is open. Your calendar covers the rest.'); }
   else toast('Notifications blocked. The calendar alarms still work.');
 });
+
+// ---------------- 🦫 secret capybara ----------------
+const CAPY_LINES = [
+  'ok I pull up', 'you are doing better than you think', 'hydrate. then apologise to Maya.',
+  'I have no thoughts. only vibes.', 'touch grass (I live there)', 'proud of you for checking in',
+  'reviewed: you are allowed to rest', 'the orange on my head is load-bearing', 'one small task. then a snack.',
+];
+let capyT, capyI = 0;
+function popCapy() {
+  const c = $('#capy');
+  $('#capy-says').textContent = CAPY_LINES[capyI++ % CAPY_LINES.length];
+  c.classList.remove('up'); void c.offsetWidth; c.classList.add('up');
+  clearTimeout(capyT); capyT = setTimeout(() => c.classList.remove('up'), 4200);
+}
+$('#capy-btn').addEventListener('click', popCapy);
+$('#capy').addEventListener('click', () => $('#capy').classList.remove('up'));
 
 // ---------------- boot ----------------
 setTab('journal');

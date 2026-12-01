@@ -17,7 +17,7 @@
   </svg>
 
   <header class="top">
-    <a class="logo" href="#"><span class="logo-i">i</span>ntrospect<span class="logo-dot">.ai</span></a>
+    <span class="logo"><a href="#"><span class="logo-i">i</span>ntrospect</a><button class="logo-dot" id="capy-btn" aria-label="A secret">.ai</button></span>
     <nav>
       <a href="#how">How it works</a>
       <a href="#workspace">Open journal</a>
@@ -148,17 +148,24 @@
         <div class="out-col">
           <h2 class="section-title small">What it noticed</h2>
           <div id="patterns" class="patterns"></div>
+        </div>
+      </div>
+
+      <div class="did" id="did" hidden>
+        <div class="did-head">
           <h2 class="section-title small">What it did about it</h2>
-          <div id="actions" class="actions"></div>
-          <div class="bundle" id="bundle" hidden>
-            <div>
-              <h3>Don't rely on remembering.</h3>
-              <p>A website can't buzz your phone while it's closed. <b>Your calendar can.</b> Add everything in one tap: each item has an alarm, and your recurring check-in brings you back here.</p>
-            </div>
-            <div class="bundle-btns">
-              <button class="btn primary" id="dl-all">⤓ Add all to my calendar (.ics)</button>
-              <button class="btn ghost small" id="save-plan">★ Save plan to this device</button>
-            </div>
+          <span class="hand did-note">every card passed the Reviewer ✓</span>
+        </div>
+        <div id="actions" class="plan-grid"></div>
+        <div class="bundle" id="bundle">
+          <div>
+            <h3>Don't rely on remembering.</h3>
+            <p>A website can't buzz your phone while it's closed. <b>Your calendar can.</b> One tap adds everything, each with an alarm.</p>
+            <div class="return-row" id="return-row"></div>
+          </div>
+          <div class="bundle-btns">
+            <button class="btn primary" id="dl-all">⤓ Add all to my calendar</button>
+            <button class="btn ghost small" id="save-plan">★ Save plan to this device</button>
           </div>
         </div>
       </div>
@@ -181,6 +188,26 @@
   </footer>
 
   <div class="toast" id="toast" role="status"></div>
+
+  <!-- 🦫 secret: click the ".ai" in the logo -->
+  <div class="capy" id="capy" aria-hidden="true">
+    <div class="capy-bubble" id="capy-says">ok I pull up</div>
+    <svg viewBox="0 0 220 170" class="capy-svg">
+      <ellipse cx="112" cy="160" rx="88" ry="8" fill="rgba(60,35,15,.18)"/>
+      <path d="M40 120 C 30 70, 80 48, 130 52 C 175 55, 200 80, 196 118 C 193 148, 150 156, 110 156 C 70 156, 46 150, 40 120 Z" fill="#a0693f"/>
+      <path d="M60 140 C 60 120, 100 112, 140 118" stroke="#8a5632" stroke-width="3" fill="none" stroke-linecap="round" opacity=".5"/>
+      <rect x="62" y="140" width="20" height="20" rx="8" fill="#8a5632"/>
+      <rect x="150" y="138" width="20" height="22" rx="8" fill="#8a5632"/>
+      <path d="M128 60 C 128 30, 150 16, 178 20 C 206 24, 214 48, 208 70 C 203 88, 184 94, 160 92 C 140 90, 128 80, 128 60 Z" fill="#b07848"/>
+      <rect x="186" y="44" width="28" height="36" rx="13" fill="#8a5632"/>
+      <ellipse cx="144" cy="24" rx="9" ry="7" fill="#8a5632"/>
+      <path d="M170 46 q 6 -5 12 0" stroke="#2a211c" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="206" cy="56" rx="2.5" ry="3.5" fill="#2a211c"/>
+      <ellipse cx="190" cy="74" rx="7" ry="4" fill="#e9967a" opacity=".55"/>
+      <circle cx="160" cy="10" r="13" fill="#f2a33a"/><path d="M160 -3 q 4 -6 10 -4" stroke="#61805c" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M156 4 q 4 -3 8 0" stroke="#fff3d6" stroke-width="2" fill="none" opacity=".7"/>
+    </svg>
+  </div>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
