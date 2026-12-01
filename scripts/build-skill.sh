@@ -17,7 +17,15 @@ DEST="$HOME/.claude/skills/schedule-it"
 rm -rf "$DEST"; mkdir -p "$DEST"; cp -r "$SK"/. "$DEST"/
 echo "Installed for Claude Code -> $DEST"
 
-OUT="../output"; mkdir -p "$OUT"; rm -f "$OUT/schedule-it.zip"
-if command -v zip >/dev/null; then (cd skill && zip -qr "../$OUT/schedule-it.zip" schedule-it)
-else powershell.exe -NoProfile -Command "Compress-Archive -Path 'skill/schedule-it' -DestinationPath '$OUT/schedule-it.zip' -Force"; fi
+OUT="../output"; mkdir -p "$OUT"
+# SKILL.md must sit at the TOP of the zip (no wrapper folder), with forward-slash paths.
+python - "$SK" "$OUT/schedule-it.zip" <<'PY'
+import os, sys, zipfile
+src, out = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+    for root, _, files in os.walk(src):
+        for f in files:
+            full = os.path.join(root, f)
+            z.write(full, os.path.relpath(full, src).replace(os.sep, '/'))
+PY
 echo "Zipped for the Claude app -> output/schedule-it.zip"
