@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>introspect.ai: notice what you keep doing</title>
-  <meta name="description" content="An agent that reads your journal, calendar or messages, spots the pattern you keep repeating, and does something about it." />
+  <meta name="description" content="An agent that reads your journal, texted plans, calendar or messages, spots the pattern you keep repeating, and does something about it." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -43,7 +43,7 @@
       <div class="hero-copy">
         <p class="eyebrow">a quietly observant agent</p>
         <h1>Notice what you <em>keep</em> <span class="scribble">doing.</span></h1>
-        <p class="lede">Paste your journal, drop in your calendar, or share a chat log. introspect.ai spots the pattern you haven't, then does something about it: drafts the apology, finds a new time, or sets a check-in on your phone.</p>
+        <p class="lede">Paste your journal, drop in your calendar, share a chat log, or just <em>text it your plans</em>. No Google Calendar needed. introspect.ai spots the pattern you haven't, then does something about it: drafts the apology, finds a new time, or sets a check-in on your phone.</p>
         <div class="hero-cta">
           <a href="#workspace" class="btn primary">Open your journal ↓</a>
           <button class="btn ghost" id="hero-demo">Try it with sample data</button>
@@ -76,7 +76,7 @@
       <h2 class="section-title">One agent, <em>six</em> helpers</h2>
       <p class="section-sub">Each job has its own helper. Nothing is marked done until the <strong>Reviewer</strong> checks it, and if a check fails, the helper fixes its work and tries again.</p>
       <ol class="helpers">
-        <li><span class="h-ico">📥</span><b>Ingestor</b><span>reads journals, .ics calendars &amp; chat logs</span></li>
+        <li><span class="h-ico">📥</span><b>Ingestor</b><span>reads journals, texted plans, .ics calendars &amp; chat logs</span></li>
         <li><span class="h-ico">🔍</span><b>Pattern Spotter</b><span>finds what keeps repeating, unprompted</span></li>
         <li><span class="h-ico">🗓️</span><b>Scheduler</b><span>finds a genuinely free new time</span></li>
         <li><span class="h-ico">✉️</span><b>Apology Drafter</b><span>writes the text you've been avoiding</span></li>
@@ -93,11 +93,52 @@
             <button role="tab" class="tab active" data-kind="journal">Journal</button>
             <button role="tab" class="tab" data-kind="calendar">Calendar</button>
             <button role="tab" class="tab" data-kind="messages">Messages</button>
+            <button role="tab" class="tab tab-plans" data-kind="plans">Plans <span class="new-sticker">new</span></button>
           </div>
           <div class="tab-hint" id="tab-hint"></div>
+          <div class="plans-pane" id="plans-pane" hidden>
+            <div class="chat" id="chat" aria-live="polite"></div>
+            <form class="composer" id="composer" autocomplete="off">
+              <span class="composer-pen" aria-hidden="true">✎</span>
+              <input id="plan-text" maxlength="240" placeholder="text a plan… “coffee w maya tmrw 3pm”" aria-label="Text a plan" />
+              <button class="send" aria-label="Add plan">➤</button>
+            </form>
+            <div class="chips" id="chips">
+              <button type="button">study w priya tues 4-6pm</button>
+              <button type="button">gym mon wed fri 7am</button>
+              <button type="button">dentist friday</button>
+              <button type="button">cancel gym tmrw</button>
+            </div>
+
+            <div class="bujo">
+              <div class="washi washi-a" aria-hidden="true"></div>
+              <div class="washi washi-b" aria-hidden="true"></div>
+              <div class="bujo-head">
+                <div class="bujo-nav">
+                  <button class="nav-btn" id="cal-prev" aria-label="Previous">‹</button>
+                  <h4 id="cal-title">December</h4>
+                  <button class="nav-btn" id="cal-next" aria-label="Next">›</button>
+                  <button class="today-btn" id="cal-today">today</button>
+                </div>
+                <div class="seg mini" id="cal-view" role="group" aria-label="Calendar view">
+                  <button data-v="month" class="on">Month</button><button data-v="week">Week</button>
+                </div>
+              </div>
+              <p class="clash-banner" id="clash-banner" hidden></p>
+              <div class="cal" id="cal"></div>
+              <div class="cal-legend" aria-hidden="true">
+                <span><i class="lg lg-clash"></i>double-booked</span>
+                <span><i class="lg lg-habit">★</i>habit</span>
+                <span><i class="lg lg-cancel"></i>cancelled</span>
+                <span><i class="lg lg-today"></i>today</span>
+              </div>
+              <div class="day-detail" id="day-detail" hidden></div>
+              <div class="habits" id="habits"></div>
+            </div>
+          </div>
           <textarea id="input" class="ruled" spellcheck="false" placeholder="## 2026-11-23 (Sun)&#10;Can't sleep, dreading Monday…&#10;&#10;## 2026-11-29 (Sat)&#10;Cancelled on Maya again…"></textarea>
           <div class="input-row">
-            <label class="btn ghost small file-btn">⤒ Upload file<input type="file" id="file" accept=".txt,.md,.ics,.csv,.json,text/*" hidden /></label>
+            <label class="btn ghost small file-btn" id="file-btn">⤒ Upload file<input type="file" id="file" accept=".txt,.md,.ics,.csv,.json,text/*" hidden /></label>
             <button class="btn ghost small" id="sample-one">Use sample</button>
             <button class="btn ghost small" id="clear-one">Clear</button>
             <span class="filled" id="filled"></span>

@@ -20,14 +20,15 @@ Ask which sources to use. Offer:
 1. **Paste/upload a journal** (entries should start with a date like `## 2026-11-23` or `Nov 23`).
 2. **Calendar:** an uploaded `.ics`, **or** pull it with the Google Calendar connector (`list_events`, 21 days back → 14 days ahead). Save it as JSON `[{"summary","start","end","status"}]` using local times `YYYY-MM-DDTHH:MM`.
 3. **Messages:** a pasted chat log (`[2026-11-03 21:14] Me: text` or a WhatsApp export). Ask which name is theirs.
-4. "Use the sample data" (demo).
+4. **Plans as texts:** for people without a calendar app or diary, they can just list plans the way they'd text them (`coffee w maya tmrw 3pm`, `gym mon wed fri 7am`, `cancel gym tmrw`). Save one per line, prefixed with when it was sent (`[2026-12-03 09:14] coffee w maya tmrw 3pm`; lines without a stamp count as sent now) and pass `--plans plans.txt`.
+5. "Use the sample data" (demo).
 
 Also ask (or reuse last week's answer) how often they want the check-in: daily / weekly / every 2 weeks, plus day and time.
 
 ## Step 2: 📥 Ingestor helper
 Save each source to a temp file, then run:
 ```bash
-node "SKILL_DIR/engine/cli.mjs" --journal j.md --calendar cal.ics --calendar-json cal.json --messages chat.txt --self "Me" \
+node "SKILL_DIR/engine/cli.mjs" --journal j.md --calendar cal.ics --calendar-json cal.json --messages chat.txt --plans plans.txt --self "Me" \
      --freq weekly --day 0 --time 19:00 --out introspect-plan.ics      # --sample for demo data
 ```
 Pass only the flags you have. The JSON output contains `stats`, `patterns`, `actions`, `review` (the engine's built-in reviewer log) and `icsFile`.

@@ -1,11 +1,11 @@
 # introspect.ai
 
-**Notice what you keep doing.** An agent that reads your journal, calendar (.ics) or chat log, flags a recurring pattern *without being asked*, and then acts: it drafts the apology, finds a new time, or sets an if-then check-in reminder.
+**Notice what you keep doing.** An agent that reads your journal, calendar (.ics), chat log, or plans you simply *text* it, flags a recurring pattern *without being asked*, and then acts: it drafts the apology, finds a new time, or sets an if-then check-in reminder.
 
 ## How it works
 | # | Helper | Job | Reviewer checks |
 |---|---|---|---|
-| 1 | 📥 Ingestor | Parses journals, `.ics` calendars, chat logs | ≥3 dated entries, valid dates |
+| 1 | 📥 Ingestor | Parses journals, texted plans, `.ics` calendars, chat logs | ≥3 dated entries, valid dates |
 | 2 | 🔍 Pattern Spotter | Finds repeats: cancelling on someone, slow replies, weekday mood slumps, double-booking | 3+ dates, every date and quote exists in your data (blocks AI hallucinations) |
 | 3 | 🗓️ Scheduler | Proposes a free new time | Future, 8am–10pm, **no calendar clash** |
 | 4 | ✉️ Apology Drafter | Writes the text | Owns it, offers repair, no excuses, 25–85 words |
@@ -16,6 +16,14 @@
 
 **Remembering without opening the site:** every action becomes a calendar event with an alarm (Google link or `.ics`), plus a repeating "introspect.ai check-in" event that brings you back. The plan is also saved in `localStorage`, and the page shows in-tab notifications while it's open.
 
+## Plans tab (no calendar app needed)
+Text plans the way you'd text a friend: `coffee w maya tmrw 3pm`, `gym mon wed fri 7am`, `dentist friday` → `at 3:30`, `cancel gym tmrw`.
+- `lib/plans.js` parses them (dates, times, ranges, repeats, people, follow-ups, cancellations). It's the same code in the browser, the API and the CLI.
+- A bullet-journal **mini calendar** (month ⇄ week) circles double-bookings in red and stars habits (repeating plans or the same plan on 3+ days).
+- Messy texts the parser can't place go to `api/plan.js` (Claude rewrites them into a strict line that the rule parser then reads). Skipped in Private mode.
+- Saved only in `localStorage`. When you run the agent, the plans go in as a calendar source, so the cancel, double-booking and reschedule logic all apply.
+- `/#plans` opens straight to the tab.
+
 ## Run / test
 ```bash
 npm install
@@ -25,7 +33,7 @@ vercel dev                    # local site + API
 ```
 
 ## Deploy (free)
-Vercel Hobby. Static files plus one serverless function (`api/agent.js`). To turn on the AI: Vercel dashboard → **AI Gateway** → add a card to unlock the free monthly credits (no charge for normal use). Without it the app runs on the rule engine.
+Vercel Hobby. Static files plus two serverless functions (`api/agent.js`, `api/plan.js`). To turn on the AI: Vercel dashboard → **AI Gateway** → add a card to unlock the free monthly credits (no charge for normal use). Without it the app runs on the rule engine.
 
 ## "Schedule It" skill
 `skill/schedule-it/` is a Claude skill version of this agent (subagent reviewer, Google Calendar connector, weekly history).

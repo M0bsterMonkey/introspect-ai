@@ -10,9 +10,9 @@ export default async function handler(req, res) {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
   body ||= {};
-  const sources = Array.isArray(body.sources) ? body.sources.slice(0, 3) : [];
+  const sources = Array.isArray(body.sources) ? body.sources.slice(0, 4) : [];
   const size = sources.reduce((n, s) => n + String(s?.text || '').length, 0);
-  if (!size) return res.status(400).json({ error: 'Add some journal, calendar or message text first.' });
+  if (!size) return res.status(400).json({ error: 'Add some journal, plans, calendar or message text first.' });
   if (size > 250000) return res.status(413).json({ error: 'That is a lot of text! Please trim to the last few weeks (≈250k characters).' });
 
   try {

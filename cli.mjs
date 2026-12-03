@@ -4,7 +4,10 @@
 //
 //   node cli.mjs --journal notes.md --calendar cal.ics --messages chat.txt \
 //                --calendar-json events.json --freq weekly --day 0 --time 19:00 \
-//                --out introspect-plan.ics [--self "Me"] [--sample]
+//                --plans plans.txt --out introspect-plan.ics [--self "Me"] [--sample]
+//
+// --plans takes texted plans, one per line, e.g. "[2026-12-03 09:14] coffee w maya tmrw 3pm"
+// (lines without a [stamp] are read as sent right now).
 //
 // --calendar-json takes [{ "summary", "start", "end", "status" }] with local
 // ISO times (e.g. from the Google Calendar connector).
@@ -19,10 +22,11 @@ const sources = [];
 
 if (args.includes('--sample')) {
   const s = await import('./js/samples.js');
-  sources.push({ kind: 'journal', text: s.sampleJournal() }, { kind: 'calendar', text: s.sampleCalendar() }, { kind: 'messages', text: s.sampleMessages() });
+  sources.push({ kind: 'journal', text: s.sampleJournal() }, { kind: 'calendar', text: s.sampleCalendar() }, { kind: 'messages', text: s.sampleMessages() }, { kind: 'plans', text: s.samplePlans() });
 }
 if (get('journal')) sources.push({ kind: 'journal', text: read(get('journal')) });
 if (get('messages')) sources.push({ kind: 'messages', text: read(get('messages')), selfName: get('self') });
+if (get('plans')) sources.push({ kind: 'plans', text: read(get('plans')) });
 if (get('calendar')) sources.push({ kind: 'calendar', text: read(get('calendar')) });
 if (get('calendar-json')) {
   const stamp = (s) => String(s).replace(/[-:]/g, '').replace(/\.\d+/, '').slice(0, 15);
@@ -31,7 +35,7 @@ if (get('calendar-json')) {
   sources.push({ kind: 'calendar', text: ics });
 }
 if (!sources.length) {
-  console.error('Give at least one of --journal, --calendar, --calendar-json, --messages (or --sample).');
+  console.error('Give at least one of --journal, --plans, --calendar, --calendar-json, --messages (or --sample).');
   process.exit(1);
 }
 

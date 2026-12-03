@@ -2,6 +2,7 @@
 import { sampleJournal, sampleCalendar, sampleMessages } from './samples.js';
 import { buildICS, gcalLink } from '../lib/ics.js';
 import { fmtDateTime, WEEKDAYS, fmtTime } from '../lib/time.js';
+import { initPlanner, getPlansLog, hasPlans, loadSample as loadSamplePlans, clearPlans } from './planner.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,9 +14,11 @@ const HINTS = {
   journal: 'Paste diary entries. Start each one with a date, like “## 2026-11-23” or “Nov 23”.',
   calendar: 'Upload a .ics export (Google Calendar → Settings → Import & export → Export) or paste its text.',
   messages: 'Paste a chat log, e.g. “[2026-11-03 21:14] Me: sorry for the late reply” or a WhatsApp export.',
+  plans: 'No calendar app? Text your plans like you would a friend. They’re saved only on this device.',
 };
 const SAMPLES = { journal: sampleJournal, calendar: sampleCalendar, messages: sampleMessages };
-const state = { tab: 'journal', inputs: { journal: '', calendar: '', messages: '' }, freq: 'weekly', last: null };
+const state = { tab: 'journal', inputs: { journal: '', calendar: '', messages: '', plans: '' }, freq: 'weekly', last: null };
+const isPlans = () => state.tab === 'plans';
 
 // ---------------- toast ----------------
 let toastT;
@@ -27,17 +30,21 @@ function toast(msg) {
 
 // ---------------- tabs & inputs ----------------
 function setTab(kind) {
-  state.inputs[state.tab] = $('#input').value;
+  if (!isPlans()) state.inputs[state.tab] = $('#input').value;
   state.tab = kind;
   document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.kind === kind));
-  $('#input').value = state.inputs[kind];
+  $('#input').hidden = kind === 'plans';
+  $('#plans-pane').hidden = kind !== 'plans';
+  $('#file-btn').hidden = kind === 'plans';
+  if (kind !== 'plans') $('#input').value = state.inputs[kind];
   $('#input').classList.toggle('mono', kind === 'calendar');
   $('#tab-hint').textContent = HINTS[kind];
   $('#self-name-wrap').hidden = kind !== 'messages';
   refreshFilled();
 }
 function refreshFilled() {
-  state.inputs[state.tab] = $('#input').value;
+  if (!isPlans()) state.inputs[state.tab] = $('#input').value;
+  state.inputs.plans = getPlansLog();
   const filled = Object.entries(state.inputs).filter(([, v]) => v.trim());
   document.querySelectorAll('.tab').forEach((b) => {
     b.querySelector('.dot')?.remove();
@@ -47,8 +54,17 @@ function refreshFilled() {
 }
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.kind)));
 $('#input').addEventListener('input', refreshFilled);
-$('#sample-one').addEventListener('click', () => { $('#input').value = SAMPLES[state.tab](); refreshFilled(); toast(`Loaded a sample ${state.tab}`); });
-$('#clear-one').addEventListener('click', () => { $('#input').value = ''; refreshFilled(); });
+$('#sample-one').addEventListener('click', () => {
+  if (isPlans()) {
+    if (hasPlans() && !confirm('Replace your plans with the sample week?')) return;
+    loadSamplePlans(); return toast('Loaded a sample week of texted plans');
+  }
+  $('#input').value = SAMPLES[state.tab](); refreshFilled(); toast(`Loaded a sample ${state.tab}`);
+});
+$('#clear-one').addEventListener('click', () => {
+  if (isPlans()) { if (hasPlans() && confirm('Delete all your texted plans from this device?')) clearPlans(); return; }
+  $('#input').value = ''; refreshFilled();
+});
 $('#file').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
@@ -70,7 +86,8 @@ document.querySelectorAll('#freq button').forEach((b) => b.addEventListener('cli
 $('#hero-demo').addEventListener('click', startDemo);
 function startDemo() {
   for (const k of Object.keys(SAMPLES)) state.inputs[k] = SAMPLES[k]();
-  $('#input').value = state.inputs[state.tab];
+  if (!hasPlans()) loadSamplePlans(); // never overwrite someone's real plans
+  if (!isPlans()) $('#input').value = state.inputs[state.tab];
   refreshFilled();
   $('#workspace').scrollIntoView({ behavior: 'smooth' });
   setTimeout(run, 650);
@@ -87,7 +104,7 @@ $('#run').addEventListener('click', run);
 async function run() {
   refreshFilled();
   const sources = Object.entries(state.inputs).filter(([, v]) => v.trim()).map(([kind, text]) => ({ kind, text, selfName: $('#self-name').value }));
-  if (!sources.length) { toast('Add a journal, calendar or messages first, or try a sample.'); $('#input').focus(); return; }
+  if (!sources.length) { toast('Add a journal, plans, calendar or messages first, or try a sample.'); if (!isPlans()) $('#input').focus(); return; }
   const btn = $('#run');
   btn.disabled = true; btn.classList.add('loading'); btn.querySelector('span').textContent = 'Reading';
   const payload = {
@@ -317,7 +334,9 @@ $('#capy-btn').addEventListener('click', popCapy);
 $('#capy').addEventListener('click', () => $('#capy').classList.remove('up'));
 
 // ---------------- boot ----------------
-setTab('journal');
+initPlanner({ toast, onChange: refreshFilled, isPrivate: () => $('#private').checked });
+setTab(location.hash === '#plans' ? 'plans' : 'journal');
+if (location.hash === '#plans') setTimeout(() => $('#workspace').scrollIntoView({ behavior: 'smooth' }), 200);
 renderPlan();
 if (location.hash === '#demo') startDemo(); // shareable link for presentations
 scheduleNudges();

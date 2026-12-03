@@ -56,6 +56,28 @@ export function sampleCalendar(now = new Date()) {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//introspect.ai//sample//EN', ...ev, 'END:VCALENDAR'].join('\r\n');
 }
 
+/** Texted plans, as [{at, text}] (at = when the text was sent, local 'YYYY-MM-DDTHH:MM'). */
+export function samplePlanMessages(now = new Date()) {
+  const msgs = [];
+  const at = (d, h, m = 0) => `${iso(d)}T${pad(h)}:${pad(m)}`;
+  const start = lastWeekday(0, 3, now); // Sunday, 3 weeks back
+  msgs.push({ at: at(start, 20, 5), text: 'gym mon wed fri 7am' });
+  for (let w = 2; w >= 0; w--) {
+    const mon = lastWeekday(1, w, now);
+    msgs.push({ at: at(mon, 18, 40), text: 'study w priya tmrw 4-6pm' });
+    msgs.push({ at: at(mon, 21, 10), text: 'TA office hours tues 5pm' });
+  }
+  msgs.push({ at: at(lastWeekday(3, 1, now), 6, 30), text: 'skip gym today' });
+  const yest = new Date(local(now).getTime() - DAYMS);
+  msgs.push({ at: at(yest, 12, 0), text: 'dentist friday' });
+  msgs.push({ at: at(yest, 12, 1), text: 'at 3:30' });
+  msgs.push({ at: at(yest, 19, 45), text: 'study w priya tues 4-6pm' });
+  msgs.push({ at: at(yest, 19, 46), text: 'TA office hours tues 5pm' });
+  msgs.push({ at: at(yest, 22, 15), text: 'call mom sunday at 7pm' });
+  return msgs.sort((a, b) => a.at.localeCompare(b.at));
+}
+export const samplePlans = (now = new Date()) => samplePlanMessages(now).map((m) => `[${m.at.replace('T', ' ')}] ${m.text}`).join('\n');
+
 export function sampleMessages(now = new Date()) {
   const lines = [];
   const add = (d, h, m, who, text) => lines.push(`[${iso(d)} ${pad(h)}:${pad(m)}] ${who}: ${text}`);

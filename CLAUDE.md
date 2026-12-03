@@ -10,6 +10,7 @@ Agent website: ingests journal / .ics calendar / chat log → flags a recurring 
 ## Map
 - `lib/agent.js`: orchestrator (task → review → revise loop)
 - `lib/helpers/`: ingest, detect (AI) + rules (fallback), reschedule, apology, reminder, reviewer
+- `lib/plans.js`: texted-plans parser (Plans tab): parse → replay log → expand repeats → clashes/habits. `js/planner.js` = Plans tab UI (chat + month/week bujo calendar, localStorage `introspect.plans.v1`); `api/plan.js` = AI fallback for unparseable texts
 - `lib/ics.js` (calendar files + Google links), `lib/time.js` (wall-clock times), `lib/lexicon.js` (keyword lists)
 - `api/agent.js`: Vercel function; the browser falls back to running `lib/` locally (Private mode)
 - `index.html`, `css/style.css`, `js/app.js`, `js/samples.js`: UI
