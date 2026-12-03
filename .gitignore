@@ -5,3 +5,4 @@ node_modules
 .vercel
 .env*
 skill/schedule-it/engine
+introspect-plan.ics
